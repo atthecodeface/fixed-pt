@@ -28,13 +28,24 @@ pub fn sqrt_dbl<F: UsefulUInt>(value: F::Dbl) -> F {
 ///
 /// i.e. `x^2 -> x * 2^32` for u64 (or u64_32)
 ///
-/// If 'x_sq' is a fixed point number with `2B` fractional bits, such as u64_60, then x_sq is really `y_sq*2^(2B)`; x is really `y*2B`, and the return result
-/// is `y * 2^(32+B)` (i.e. u64_62)
+/// If 'x_sq' is an N-bit fixed point number with `2B` fractional bits, such as u64_60,
+/// then x_sq is really `y_sq*2^(2B)`; the sqrt of this is really `y*2^B`, and the return result
+/// is `y * 2^(N/2+B)` (i.e. u64_62)
 ///
-/// For example, a u32_24 input produces a u32_28 output; a u64_0 (pure integer) produces a u64_32 output
+/// If 'x_sq' is an N-bit fixed point number with `2B+1` fractional bits, such as
+/// u64_59, then x_sq is really `y_sq*2^(2B+1)`; the sqrt of this would be
+/// 'y*sqrt(2)*2^B'. However, we want y*2^B, so first divide by 2 then calculate
+/// the sqrt giving `y * 2^(N/2+B)` (i.e. u64_61)
+///
+/// For example, a u32_24 input produces a u32_28 output; a u64_0 (pure integer)
+/// produces a u64_32 output; a 32_17 input produces a 32_24 output.
 #[inline]
-pub fn sqrt<F: UsefulUInt>(x_sq: F) -> F {
-    sqrt_dbl(x_sq.as_dbl() << F::NB)
+pub fn sqrt<F: UsefulUInt>(x_sq: F, fractional_is_odd: bool) -> F {
+    if fractional_is_odd {
+        sqrt_dbl(x_sq.as_dbl() << (F::NB - 1))
+    } else {
+        sqrt_dbl(x_sq.as_dbl() << F::NB)
+    }
 }
 
 /// Given a pure fractional value of type `F` (i.e. one is F::MAX+1), return sqrt(1-x^2)
@@ -393,7 +404,7 @@ pub mod i32_28 {
             //
             // super::sqrt takes a u64_60 and returns a u64_62.
             let x_sq_u64_60 = (x_sq as u64) << 32;
-            let x_est_u64_62 = super::sqrt(x_sq_u64_60);
+            let x_est_u64_62 = super::sqrt(x_sq_u64_60, false);
             Some((x_est_u64_62 >> 34) as i32)
         }
     }
@@ -474,7 +485,7 @@ fn test_u16() {
     for i in 0..16 {
         let v: u16 = 1 << i;
         let f2 = v as f64;
-        let s = sqrt(v);
+        let s = sqrt(v, false);
         let f = (s as f64) / ((1_u64 << 8) as f64);
         let err = f2.sqrt() - f;
         eprintln!("{v:016x} sqrt -> {:016x} ({f:.6} err:{err})", s);
@@ -491,7 +502,7 @@ fn test_u32() {
     for i in 0..32 {
         let v: u32 = 1 << i;
         let f2 = v as f64;
-        let s = sqrt(v);
+        let s = sqrt(v, false);
         let f = (s as f64) / ((1_u64 << 16) as f64);
         let err = f2.sqrt() - f;
         eprintln!("{v:016x} sqrt -> {:016x} ({f:.6} err:{err})", s);
@@ -530,7 +541,7 @@ fn test_u64() {
         (u64::MAX, 0xffffffffffffffff, 0x000000016a09e667),
     ] {
         let f2 = v as f64;
-        let s = sqrt(v);
+        let s = sqrt(v, false);
         let c = sqrt_max_minus_x_sq(v);
         let f = (s as f64) / ((1_u64 << 32) as f64);
         let err = f2.sqrt() - f;

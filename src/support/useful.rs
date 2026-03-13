@@ -18,7 +18,6 @@ pub trait Int:
     + num_traits::NumCast
     + num_traits::ToPrimitive
     + num_traits::FromPrimitive
-    // + num_traits::PrimInt
     + num_traits::ConstOne
     + num_traits::ConstZero
     + std::ops::AddAssign<Self>
@@ -49,7 +48,6 @@ impl<T> Int for T where
         + std::fmt::LowerHex
         + num_traits::Num
         + num_traits::NumCast
-        //        + num_traits::PrimInt
         + num_traits::FromPrimitive
         + ConstOne
         + ConstZero
@@ -120,6 +118,7 @@ pub trait UsefulInt: SignedInt {
     /// The maximum value representable; for two's complement this is the value with only the top bit clear
     fn max_value() -> Self;
 }
+
 /// The trait supplying the methods and associated types required for a value to be used in fixed point calculations
 pub trait UsefulIntTrig: UsefulInt {
     /// Given self in the range -1/2 to +1/2 reflecting an angle of -PI/4 to +PI/4, calculate sin and cos

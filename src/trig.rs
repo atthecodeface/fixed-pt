@@ -25,7 +25,7 @@ impl Roots for i32 {
             // value is u64_60 with top bit clear, i.e. max of 2<<60
             let value = (self as u64) << 30;
             // Treats value as u64, i.e. value * 2^62
-            let sqrt_est_u64_32 = sqrt(value);
+            let sqrt_est_u64_32 = sqrt(value, false);
             // sqrt_est_u64_32 is sqrt * 2^31, max of 1.4<<30
             Some((sqrt_est_u64_32 >> 30) as i32)
         }
