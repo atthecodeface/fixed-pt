@@ -1,6 +1,6 @@
 use super::{UsefulConsts, UsefulInt, UsefulIntTrig};
 
-use super::{ArithCode, FPType, HowIsFixedPoint};
+use super::{ArithCode, HowIsFixed, IsAFixedType};
 
 use num_traits::{ConstOne, ConstZero, Zero};
 
@@ -11,14 +11,14 @@ use num_traits::{ConstOne, ConstZero, Zero};
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Fixed<T: UsefulInt, const N: usize>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     pub(crate) value: T,
 }
 
 impl<T: UsefulInt, const N: usize> std::fmt::Display for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         <Self as std::fmt::Debug>::fmt(self, f)
@@ -27,7 +27,7 @@ where
 
 impl<T: UsefulInt, const N: usize> std::borrow::Borrow<T> for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn borrow(&self) -> &T {
         &self.value
@@ -36,7 +36,7 @@ where
 
 impl<T: UsefulInt, const N: usize> std::borrow::BorrowMut<T> for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn borrow_mut(&mut self) -> &mut T {
         &mut self.value
@@ -45,7 +45,7 @@ where
 
 impl<T: UsefulInt, const N: usize> std::convert::TryFrom<f32> for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     type Error = ();
     fn try_from(value: f32) -> Result<Self, ()> {
@@ -57,7 +57,7 @@ where
 
 impl<T: UsefulInt, const N: usize> std::convert::TryFrom<f64> for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     type Error = ();
     fn try_from(value: f64) -> Result<Self, ()> {
@@ -69,7 +69,7 @@ where
 
 impl<T: UsefulInt + UsefulConsts, const N: usize> std::convert::From<Fixed<T, N>> for f32
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn from(value: Fixed<T, N>) -> Self {
         use num_traits::Float;
@@ -83,7 +83,7 @@ where
 
 impl<T: UsefulInt + UsefulConsts, const N: usize> std::convert::From<Fixed<T, N>> for f64
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn from(value: Fixed<T, N>) -> Self {
         use num_traits::Float;
@@ -95,9 +95,19 @@ where
     }
 }
 
+impl<T: UsefulInt + UsefulConsts, const N: usize> Fixed<T, N>
+where
+    IsAFixedType<T, N>: HowIsFixed<T>,
+{
+    pub(crate) fn cnst(c: T, int_bits: isize) -> Self {
+        let shr = ((<IsAFixedType<T, N> as HowIsFixed<T>>::NB_INT as isize) - int_bits) as usize;
+        Self { value: c >> shr }
+    }
+}
+
 impl<T: UsefulInt, const N: usize> Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     /// Return the underlying value
     ///
@@ -143,8 +153,8 @@ where
     pub fn try_from_t_int(value: T) -> Option<Self> {
         // value must be shifted left by NB_FRAC; if it is +ve and any of the *other* bits are set then the
         // value will not fit. If it is -ve and any of the *other* bits are clear then the value will not fit
-        let nb_frac = <FPType<T, N> as HowIsFixedPoint<T>>::NB_FRAC;
-        let nb_int = <FPType<T, N> as HowIsFixedPoint<T>>::NB_INT;
+        let nb_frac = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_FRAC;
+        let nb_int = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_INT;
         let nb_max_int_mask = !((!T::ZERO) << nb_int);
         let value_upper_bits = value & !nb_max_int_mask;
         if value_upper_bits.is_zero() || value_upper_bits == !nb_max_int_mask {
@@ -293,7 +303,7 @@ where
     #[must_use]
     pub(crate) fn do_mul(&mut self, other: &Self) -> ArithCode {
         // If T = x*2^NB_FRAC, then dbl = x*y*2^(NB_FRAC*2), and the result should be x*y*2^NB_FRAC, so shift right by NB_FRAC
-        let shr = <FPType<T, N> as HowIsFixedPoint<T>>::NB_FRAC;
+        let shr = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_FRAC;
         let dbl = self.value.dbl_mult(&other.value);
         if !self.reduce_double(&dbl, shr) {
             if (self.value < T::ZERO) == (other.value < T::ZERO) {
@@ -314,7 +324,7 @@ where
             return ArithCode::DivideByZero;
         }
         // If T = x*2^NB_FRAC, then s=x*2^(NB_FRAC+NB), o=y*2^NB_FRAC, r=x/y*2^NB, and the result should be x/y*2^NB_FRAC, so shift right by NB-NB_FRAC = NB_INT
-        let shr = <FPType<T, N> as HowIsFixedPoint<T>>::NB_SIGN_AND_INT;
+        let shr = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_SIGN_AND_INT;
 
         let s = self.value.as_dbl_upper();
         let o = other.value.as_dbl();

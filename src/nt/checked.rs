@@ -1,10 +1,10 @@
-use super::UsefulInt;
+use crate::UsefulInt;
 
-use super::{FPType, Fixed, HowIsFixedPoint};
+use crate::{Fixed, HowIsFixed, IsAFixedType};
 
 impl<T: UsefulInt, const N: usize> num_traits::CheckedAdd for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn checked_add(&self, v: &Self) -> Option<Self> {
         let mut result = *self;
@@ -15,7 +15,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::CheckedSub for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn checked_sub(&self, v: &Self) -> Option<Self> {
         let mut result = *self;
@@ -26,7 +26,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::CheckedMul for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn checked_mul(&self, v: &Self) -> Option<Self> {
         let mut result = *self;
@@ -37,7 +37,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::CheckedDiv for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn checked_div(&self, v: &Self) -> Option<Self> {
         let mut result = *self;
@@ -48,7 +48,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::CheckedRem for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn checked_rem(&self, v: &Self) -> Option<Self> {
         let mut result = *self;

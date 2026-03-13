@@ -1,12 +1,12 @@
-use super::UsefulInt;
+use crate::UsefulInt;
 
-use super::{ArithCode, FPType, Fixed, HowIsFixedPoint};
+use crate::{ArithCode, Fixed, HowIsFixed, IsAFixedType};
 
 use num_traits::Bounded;
 
 impl<T: UsefulInt, const N: usize> num_traits::SaturatingAdd for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn saturating_add(&self, v: &Self) -> Self {
         let mut result = *self;
@@ -20,7 +20,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::SaturatingSub for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn saturating_sub(&self, v: &Self) -> Self {
         let mut result = *self;
@@ -34,7 +34,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::SaturatingMul for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn saturating_mul(&self, v: &Self) -> Self {
         let mut result = *self;
@@ -48,7 +48,7 @@ where
 
 impl<T: UsefulInt, const N: usize> num_traits::Saturating for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn saturating_add(self, v: Self) -> Self {
         let mut result = self;

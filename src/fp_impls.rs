@@ -1,10 +1,10 @@
 use num_traits::ConstOne;
 
-use super::{FPType, HowIsFixedPoint};
+use super::{HowIsFixed, IsAFixedType};
 
 macro_rules! fp_impl{
     {$t:ty, $nb:expr, $nf:expr} => {
-        impl HowIsFixedPoint<$t> for FPType<$t, $nf> {
+        impl HowIsFixed<$t> for IsAFixedType<$t, $nf> {
             const NB: usize = $nb;
             const NB_FRAC: usize = $nf;
             const ONE: $t = < $t >::ONE << Self::NB_FRAC;

@@ -1,10 +1,10 @@
-use super::{FPType, Fixed, HowIsFixedPoint, UsefulConsts, UsefulInt};
+use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulConsts, UsefulInt};
 
 use num_traits::{FromPrimitive, NumCast, ToPrimitive};
 
 impl<T: UsefulInt, const N: usize> FromPrimitive for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn from_u64(n: u64) -> Option<Self> {
         T::from_u64(n).and_then(Self::try_from_t_int)
@@ -25,16 +25,16 @@ where
 
 impl<T: UsefulInt + UsefulConsts, const N: usize> ToPrimitive for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn to_i64(&self) -> Option<i64> {
-        let nb_frac = <FPType<T, N> as HowIsFixedPoint<T>>::NB_FRAC;
+        let nb_frac = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_FRAC;
         let s = self.value >> nb_frac;
         s.to_i64()
     }
 
     fn to_u64(&self) -> Option<u64> {
-        let nb_frac = <FPType<T, N> as HowIsFixedPoint<T>>::NB_FRAC;
+        let nb_frac = <IsAFixedType<T, N> as HowIsFixed<T>>::NB_FRAC;
         let s = self.value >> nb_frac;
         s.to_u64()
     }
@@ -50,7 +50,7 @@ where
 
 impl<T: UsefulInt + UsefulConsts, const N: usize> NumCast for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn from<V: ToPrimitive>(n: V) -> Option<Self> {
         n.to_u64().map(Self::from_u64).flatten()

@@ -1,18 +1,14 @@
-use super::{FPType, Fixed, HowIsFixedPoint, UsefulInt};
+use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
 
 use num_traits::{Bounded, Signed};
 
 impl<T: UsefulInt, const N: usize> Signed for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     #[inline]
     fn abs(&self) -> Self {
-        if self.value < T::ZERO {
-            -*self
-        } else {
-            *self
-        }
+        if self.value < T::ZERO { -*self } else { *self }
     }
 
     #[inline]
@@ -45,7 +41,7 @@ where
 
 impl<T: UsefulInt, const N: usize> Bounded for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     #[inline]
     fn min_value() -> Self {

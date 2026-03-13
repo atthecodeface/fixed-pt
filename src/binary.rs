@@ -1,4 +1,4 @@
-use super::{FPType, Fixed, HowIsFixedPoint, UsefulInt};
+use super::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
 
 use std::ops::*;
 
@@ -6,7 +6,7 @@ macro_rules! binary_op {
     {$trait:ident, $fn:ident, $f:ident, $reason:expr} => {
         impl<T: UsefulInt, const N: usize> $trait<Fixed<T,N>> for Fixed<T, N>
         where
-            FPType<T, N>: HowIsFixedPoint<T>,
+            IsAFixedType<T, N>: HowIsFixed<T>,
         {
             type Output = Fixed<T, N>;
             #[track_caller]
@@ -16,7 +16,7 @@ macro_rules! binary_op {
         }
         impl<T: UsefulInt, const N: usize> $trait<&Fixed<T,N>> for Fixed<T, N>
         where
-            FPType<T, N>: HowIsFixedPoint<T>,
+            IsAFixedType<T, N>: HowIsFixed<T>,
         {
             type Output = Fixed<T, N>;
             #[track_caller]
@@ -26,7 +26,7 @@ macro_rules! binary_op {
         }
         impl<T: UsefulInt, const N: usize> $trait<Fixed<T,N>> for &Fixed<T, N>
         where
-            FPType<T, N>: HowIsFixedPoint<T>,
+            IsAFixedType<T, N>: HowIsFixed<T>,
         {
             type Output = Fixed<T, N>;
             #[track_caller]
@@ -36,7 +36,7 @@ macro_rules! binary_op {
         }
         impl<T: UsefulInt, const N: usize> $trait<&Fixed<T,N>> for &Fixed<T, N>
         where
-            FPType<T, N>: HowIsFixedPoint<T>,
+            IsAFixedType<T, N>: HowIsFixed<T>,
         {
             type Output = Fixed<T, N>;
             #[track_caller]
@@ -51,7 +51,7 @@ macro_rules! binary_assign_op {
     {$trait:ident, $fn:ident, $f:ident, $reason:expr} => {
     impl<T: UsefulInt, const N: usize> $trait<Fixed<T,N>> for Fixed<T, N>
     where
-        FPType<T, N>: HowIsFixedPoint<T>,
+        IsAFixedType<T, N>: HowIsFixed<T>,
     {
             #[track_caller]
             fn $fn (&mut self, other:Fixed<T, N>) {
@@ -60,7 +60,7 @@ macro_rules! binary_assign_op {
         }
         impl<T: UsefulInt, const N: usize> $trait<&Fixed<T,N>> for Fixed<T, N>
         where
-            FPType<T, N>: HowIsFixedPoint<T>,
+            IsAFixedType<T, N>: HowIsFixed<T>,
         {
             #[track_caller]
             fn $fn (&mut self, other:&Fixed<T, N>) {

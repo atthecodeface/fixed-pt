@@ -1,20 +1,10 @@
-use super::{FPType, Fixed, HowIsFixedPoint, UsefulConsts, UsefulInt};
+use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulConsts, UsefulInt};
 
 use num_traits::FloatConst;
 
-impl<T: UsefulInt + UsefulConsts, const N: usize> Fixed<T, N>
-where
-    FPType<T, N>: HowIsFixedPoint<T>,
-{
-    pub(crate) fn cnst(c: T, int_bits: isize) -> Self {
-        let shr = ((<FPType<T, N> as HowIsFixedPoint<T>>::NB_INT as isize) - int_bits) as usize;
-        Self { value: c >> shr }
-    }
-}
-
 impl<T: UsefulInt + UsefulConsts, const N: usize> FloatConst for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn SQRT_2() -> Self {
         // sqrt(2) = 1.41, so one integer bits
@@ -26,7 +16,7 @@ where
     }
 
     fn TAU() -> Self {
-        assert!(<FPType<T, N> as HowIsFixedPoint<T>>::NB_INT > 1);
+        assert!(<IsAFixedType<T, N> as HowIsFixed<T>>::NB_INT > 1);
         // TAU is 6.28, so three integer bits
         Self::cnst(T::PI, 3)
     }

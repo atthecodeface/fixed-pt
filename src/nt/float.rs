@@ -1,10 +1,10 @@
-use super::{FPType, Fixed, HowIsFixedPoint, UsefulConsts, UsefulInt};
+use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulConsts, UsefulInt};
 
 use num_traits::{ConstOne, ConstZero, Float, Zero};
 
 impl<T: UsefulInt + UsefulConsts, const N: usize> Float for Fixed<T, N>
 where
-    FPType<T, N>: HowIsFixedPoint<T>,
+    IsAFixedType<T, N>: HowIsFixed<T>,
 {
     fn nan() -> Self {
         panic!("Fixed point numbers do not have a NaN");
@@ -50,8 +50,8 @@ where
     }
 
     fn trunc(self) -> Self {
-        let dedicated_sign = <FPType<T, N> as HowIsFixedPoint<T>>::DEDICATED_SIGN;
-        let one = <FPType<T, N> as HowIsFixedPoint<T>>::ONE;
+        let dedicated_sign = <IsAFixedType<T, N> as HowIsFixed<T>>::DEDICATED_SIGN;
+        let one = <IsAFixedType<T, N> as HowIsFixed<T>>::ONE;
         let int_mask = (!T::ZERO) << N;
         if dedicated_sign || self.value >= T::ZERO {
             Self {
@@ -68,8 +68,8 @@ where
     }
 
     fn floor(self) -> Self {
-        let dedicated_sign = <FPType<T, N> as HowIsFixedPoint<T>>::DEDICATED_SIGN;
-        let one = <FPType<T, N> as HowIsFixedPoint<T>>::ONE;
+        let dedicated_sign = <IsAFixedType<T, N> as HowIsFixed<T>>::DEDICATED_SIGN;
+        let one = <IsAFixedType<T, N> as HowIsFixed<T>>::ONE;
         let int_mask = (!T::ZERO) << N;
         if !dedicated_sign || self.value >= T::ZERO {
             Self {
@@ -86,8 +86,8 @@ where
     }
 
     fn ceil(self) -> Self {
-        let dedicated_sign = <FPType<T, N> as HowIsFixedPoint<T>>::DEDICATED_SIGN;
-        let one = <FPType<T, N> as HowIsFixedPoint<T>>::ONE;
+        let dedicated_sign = <IsAFixedType<T, N> as HowIsFixed<T>>::DEDICATED_SIGN;
+        let one = <IsAFixedType<T, N> as HowIsFixed<T>>::ONE;
         let int_mask = (!T::ZERO) << N;
         if !dedicated_sign || self.value <= T::ZERO {
             Self {
@@ -109,8 +109,8 @@ where
     }
 
     fn fract(self) -> Self {
-        let dedicated_sign = <FPType<T, N> as HowIsFixedPoint<T>>::DEDICATED_SIGN;
-        let one = <FPType<T, N> as HowIsFixedPoint<T>>::ONE;
+        let dedicated_sign = <IsAFixedType<T, N> as HowIsFixed<T>>::DEDICATED_SIGN;
+        let one = <IsAFixedType<T, N> as HowIsFixed<T>>::ONE;
         let frac_mask = !((!T::ZERO) << N);
         if dedicated_sign || self.value >= T::ZERO {
             Self {
@@ -268,7 +268,7 @@ where
         if self.is_zero() {
             (0, 0, 1)
         } else {
-            let num_bits = <FPType<T, N> as HowIsFixedPoint<T>>::NB;
+            let num_bits = <IsAFixedType<T, N> as HowIsFixed<T>>::NB;
             let num_frac_bits = N as i16;
             let (sign, s) = if self.is_sign_negative() {
                 (-1, -self.value)
