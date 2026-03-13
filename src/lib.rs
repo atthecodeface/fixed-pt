@@ -1,4 +1,5 @@
 //! Fixed point values
+#![no_std]
 mod arith_code;
 pub use arith_code::ArithCode;
 

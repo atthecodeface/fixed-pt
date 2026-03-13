@@ -1,5 +1,5 @@
 use super::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
-use std::ops::*;
+use core::ops::*;
 
 impl<T: UsefulInt, const N: usize> Neg for Fixed<T, N>
 where

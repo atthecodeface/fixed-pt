@@ -18,16 +18,16 @@ where
     pub(crate) value: T,
 }
 
-impl<T: UsefulInt, const N: usize> std::fmt::Display for Fixed<T, N>
+impl<T: UsefulInt, const N: usize> core::fmt::Display for Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        <Self as std::fmt::Debug>::fmt(self, f)
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        <Self as core::fmt::Debug>::fmt(self, f)
     }
 }
 
-impl<T: UsefulInt, const N: usize> std::borrow::Borrow<T> for Fixed<T, N>
+impl<T: UsefulInt, const N: usize> core::borrow::Borrow<T> for Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -36,7 +36,7 @@ where
     }
 }
 
-impl<T: UsefulInt, const N: usize> std::borrow::BorrowMut<T> for Fixed<T, N>
+impl<T: UsefulInt, const N: usize> core::borrow::BorrowMut<T> for Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -45,7 +45,7 @@ where
     }
 }
 
-impl<T: UsefulInt, const N: usize> std::convert::TryFrom<f32> for Fixed<T, N>
+impl<T: UsefulInt, const N: usize> core::convert::TryFrom<f32> for Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -57,7 +57,7 @@ where
     }
 }
 
-impl<T: UsefulInt, const N: usize> std::convert::TryFrom<f64> for Fixed<T, N>
+impl<T: UsefulInt, const N: usize> core::convert::TryFrom<f64> for Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -69,7 +69,7 @@ where
     }
 }
 
-impl<T: UsefulInt + UsefulConsts, const N: usize> std::convert::From<Fixed<T, N>> for f32
+impl<T: UsefulInt + UsefulConsts, const N: usize> core::convert::From<Fixed<T, N>> for f32
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -83,7 +83,7 @@ where
     }
 }
 
-impl<T: UsefulInt + UsefulConsts, const N: usize> std::convert::From<Fixed<T, N>> for f64
+impl<T: UsefulInt + UsefulConsts, const N: usize> core::convert::From<Fixed<T, N>> for f64
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
@@ -111,6 +111,13 @@ impl<T: UsefulInt, const N: usize> Fixed<T, N>
 where
     IsAFixedType<T, N>: HowIsFixed<T>,
 {
+    /// Return the underlying value
+    ///
+    /// Do we want to support Borrow instead? As well?
+    pub fn of_raw(value: T) -> Self {
+        Self { value }
+    }
+
     /// Return the underlying value
     ///
     /// Do we want to support Borrow instead? As well?
@@ -362,34 +369,4 @@ where
             ArithCode::Ok
         }
     }
-}
-
-#[test]
-fn test_thing() {
-    use super::UsefulIntTrig;
-    use num_traits::FromPrimitive;
-    for n in 0..100 {
-        let angle_f = (n as f32) * std::f32::consts::PI / 12.0;
-        let mut angle: Fixed<i32, 16> = angle_f.try_into().unwrap();
-        let (sin, cos) = angle.sincos();
-        eprintln!(
-            "{angle_f} sin:{}=={} cos:{}=={}",
-            angle_f.sin(),
-            sin as f32 / (1_u64 << 28) as f32,
-            angle_f.cos(),
-            cos as f32 / (1_u64 << 28) as f32,
-        );
-
-        let sin_diff = (angle_f.sin() - (sin as f32 / (1_u64 << 28) as f32)).abs();
-        let cos_diff = (angle_f.cos() - (cos as f32 / (1_u64 << 28) as f32)).abs();
-        assert!(
-            sin_diff < 1E-4,
-            "Maximum difference in sin should be less than 1E-4"
-        );
-        assert!(
-            cos_diff < 1E-4,
-            "Maximum difference in cos should be less than 1E-4"
-        );
-    }
-    // assert!(false, "Force failure");
 }

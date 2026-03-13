@@ -1,6 +1,6 @@
 use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
 
-use std::ops::*;
+use core::ops::*;
 
 macro_rules! binary_op {
     {$trait:ident, $fn:ident, $f:ident, $reason:expr} => {

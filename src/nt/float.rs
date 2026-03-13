@@ -41,11 +41,11 @@ where
     fn is_normal(self) -> bool {
         !self.is_zero()
     }
-    fn classify(self) -> std::num::FpCategory {
+    fn classify(self) -> core::num::FpCategory {
         if self.is_zero() {
-            std::num::FpCategory::Zero
+            core::num::FpCategory::Zero
         } else {
-            std::num::FpCategory::Normal
+            core::num::FpCategory::Normal
         }
     }
 

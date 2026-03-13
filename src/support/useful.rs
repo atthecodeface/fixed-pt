@@ -11,28 +11,28 @@ pub trait Int:
     + Ord
     + Send
     + Sync
-    + std::fmt::Debug
-    + std::fmt::Display
-    + std::fmt::LowerHex
+    + core::fmt::Debug
+    + core::fmt::Display
+    + core::fmt::LowerHex
     + num_traits::Num
     + num_traits::NumCast
     + num_traits::ToPrimitive
     + num_traits::FromPrimitive
     + num_traits::ConstOne
     + num_traits::ConstZero
-    + std::ops::AddAssign<Self>
-    + std::ops::SubAssign<Self>
-    + std::ops::MulAssign<Self>
-    + std::ops::BitAndAssign<Self>
-    + std::ops::BitOrAssign<Self>
-    + std::ops::BitXorAssign<Self>
-    + std::ops::MulAssign<Self>
-    + std::ops::BitAnd<Output = Self>
-    + std::ops::BitOr<Output = Self>
-    + std::ops::Not<Output = Self>
-    + std::ops::Shl<usize, Output = Self>
-    + std::ops::Shr<usize, Output = Self>
-    + std::ops::Shr<u8, Output = Self>
+    + core::ops::AddAssign<Self>
+    + core::ops::SubAssign<Self>
+    + core::ops::MulAssign<Self>
+    + core::ops::BitAndAssign<Self>
+    + core::ops::BitOrAssign<Self>
+    + core::ops::BitXorAssign<Self>
+    + core::ops::MulAssign<Self>
+    + core::ops::BitAnd<Output = Self>
+    + core::ops::BitOr<Output = Self>
+    + core::ops::Not<Output = Self>
+    + core::ops::Shl<usize, Output = Self>
+    + core::ops::Shr<usize, Output = Self>
+    + core::ops::Shr<u8, Output = Self>
 {
 }
 impl<T> Int for T where
@@ -43,39 +43,39 @@ impl<T> Int for T where
         + Ord
         + Send
         + Sync
-        + std::fmt::Debug
-        + std::fmt::Display
-        + std::fmt::LowerHex
+        + core::fmt::Debug
+        + core::fmt::Display
+        + core::fmt::LowerHex
         + num_traits::Num
         + num_traits::NumCast
         + num_traits::FromPrimitive
         + ConstOne
         + ConstZero
-        + std::ops::AddAssign<Self>
-        + std::ops::SubAssign<Self>
-        + std::ops::MulAssign<Self>
-        + std::ops::BitAndAssign<Self>
-        + std::ops::BitOrAssign<Self>
-        + std::ops::BitXorAssign<Self>
-        + std::ops::BitAnd<Output = Self>
-        + std::ops::BitOr<Output = Self>
-        + std::ops::Not<Output = Self>
-        + std::ops::Shl<usize, Output = Self>
-        + std::ops::Shr<usize, Output = Self>
-        + std::ops::Shr<u8, Output = Self>
+        + core::ops::AddAssign<Self>
+        + core::ops::SubAssign<Self>
+        + core::ops::MulAssign<Self>
+        + core::ops::BitAndAssign<Self>
+        + core::ops::BitOrAssign<Self>
+        + core::ops::BitXorAssign<Self>
+        + core::ops::BitAnd<Output = Self>
+        + core::ops::BitOr<Output = Self>
+        + core::ops::Not<Output = Self>
+        + core::ops::Shl<usize, Output = Self>
+        + core::ops::Shr<usize, Output = Self>
+        + core::ops::Shr<u8, Output = Self>
 {
 }
 
 pub trait SignedInt:
     Int
-    + std::ops::Neg<Output = Self>
+    + core::ops::Neg<Output = Self>
     + num_traits::ops::overflowing::OverflowingSub
     + num_traits::ops::overflowing::OverflowingAdd // + CarryingAdd + BorrowingSub + OverflowingMul
 {
 }
 impl<T> SignedInt for T where
     T: Int
-        + std::ops::Neg<Output = Self>
+        + core::ops::Neg<Output = Self>
         + num_traits::ops::overflowing::OverflowingAdd
         + num_traits::ops::overflowing::OverflowingSub // + CarryingAdd + BorrowingSub + OverflowingMul
 {
