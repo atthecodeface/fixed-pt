@@ -1,0 +1,28 @@
+[package]
+name = "fixed-pt"
+edition = "2024"
+version = "0.1.0"
+readme = "README.md"
+authors = ["Gavin J Stark"]
+# exclude = ["/bors.toml", "/ci/*", "/.github/*"]
+description = "Fixed point numbers supporting the num_traits traits, including Float\n"
+homepage = "https://github.com/atthecodeface/fixed-pt"
+documentation = "https://docs.rs/fixed-pt"
+keywords = ["mathematics", "numerics", "fixed"]
+categories = ["algorithms", "science"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/atthecodeface/fixed-pt"
+
+[dependencies]
+thiserror = "2.0.18"
+
+[dependencies.num-traits]
+version = "0.2"
+
+[dependencies.num]
+version = "0.4.3"
+
+[dev-dependencies]
+rand = "0.9"
+rand_chacha = "0.9"
+num-bigint = "0.4"
