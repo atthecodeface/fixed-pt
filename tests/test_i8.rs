@@ -63,6 +63,7 @@ where
         }
     }
 }
+
 #[test]
 fn basic() {
     simple_constants::<Fixed<i8, 4>, i8, 4>();

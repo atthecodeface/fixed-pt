@@ -5,6 +5,7 @@ mod float;
 mod float_const;
 mod num;
 mod overflowing;
+mod pow;
 mod saturating;
 mod signed;
 mod wrapping;

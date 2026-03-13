@@ -1,4 +1,4 @@
-use super::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
+use crate::{Fixed, HowIsFixed, IsAFixedType, UsefulInt};
 
 use std::ops::*;
 

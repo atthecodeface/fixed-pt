@@ -1,10 +1,7 @@
 use crate::UsefulInt;
 use crate::{Fixed, HowIsFixed, IsAFixedType};
 
-use num_traits::ConstOne;
-
 // num_traits::PrimInt - no, this is not an integer
-// num_traits::Pow ?
 // num_traits::Inv ?
 // num_traits::Wrapping  Neg/Shl/Shr
 // num_traits::Checked Neg/Shl/Shr
@@ -18,45 +15,3 @@ where
         Ok(Self::default())
     }
 }
-
-macro_rules! pow_of_unsigned {
-    {$t:ty} => {
-        impl<T: UsefulInt, const N: usize> num_traits::pow::Pow<$t> for Fixed<T, N>
-        where
-            IsAFixedType<T, N>: HowIsFixed<T>,
-        {
-            type Output = Self;
-            fn pow(self, rhs: $t) -> Self::Output {
-                num_traits::pow(self, rhs as usize)
-            }
-        }
-    };
-}
-macro_rules! pow_of_signed {
-    {$t:ty} => {
-        impl<T: UsefulInt, const N: usize> num_traits::pow::Pow<$t> for Fixed<T, N>
-        where
-            IsAFixedType<T, N>: HowIsFixed<T>,
-        {
-            type Output = Self;
-            fn pow(self, rhs: $t) -> Self::Output {
-                if rhs<0 {
-                    Self::ONE / num_traits::pow(self, (-rhs) as usize)
-                }else {
-                num_traits::pow(self, rhs as usize)}
-            }
-        }
-    };
-}
-
-pow_of_unsigned!(u8);
-pow_of_unsigned!(u16);
-pow_of_unsigned!(u32);
-pow_of_unsigned!(u64);
-pow_of_unsigned!(usize);
-
-pow_of_signed!(i8);
-pow_of_signed!(i16);
-pow_of_signed!(i32);
-pow_of_signed!(i64);
-pow_of_signed!(isize);

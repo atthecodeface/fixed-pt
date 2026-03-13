@@ -1,18 +1,16 @@
-/*
-use num_bigint::BigUInt;
-
+use fixed_pt::Fixed;
 mod utils;
+use utils::calculate_constants;
 use utils::{BackingKind, TestKind};
 
 use num_traits::FloatConst;
-use utils::calculate_constants;
 
-fn hex_array(data: &[u64]) -> String {
+fn hex_array<I: Iterator<Item = u64>>(data: I) -> String {
     let mut result = format!("[");
     let mut has_nonzero = false;
     for i in data {
-        if has_nonzero || *i != 0 {
-            result.push_str(&format!("{:#016x}, ", *i));
+        if has_nonzero || i != 0 {
+            result.push_str(&format!("{:#016x}, ", i));
             has_nonzero = true;
         }
     }
@@ -23,70 +21,73 @@ fn hex_array(data: &[u64]) -> String {
 fn calcuate_constants(frac_bits: usize, display_frac_bits: usize) {
     let one_dbl_frac = utils::big_uint_with_bit_set(frac_bits * 2);
     let one = utils::big_uint_with_bit_set(frac_bits);
-    let two = one + one;
+    let two = one.clone() + one.clone();
     let sqrt_two = (two << frac_bits).sqrt();
     let pi = calculate_constants::pi_scaled_by(frac_bits);
     let e = calculate_constants::e_scaled_by(frac_bits);
-    let frac_2_pi = (one_dbl_frac + one_dbl_frac) / pi;
-    let frac_pi_3 = (pi << frac_bits) / (one + one + one);
+    let frac_2_pi = (one_dbl_frac.clone() + one_dbl_frac.clone()) / pi.clone();
+    let frac_pi_3 = (pi.clone() << frac_bits) / (one.clone() + one.clone() + one.clone());
     let sqrt_pi = calculate_constants::pi_scaled_by(frac_bits * 2).sqrt();
-    let frac_1_sqrt_pi = one_dbl_frac / sqrt_pi;
+    let frac_1_sqrt_pi = one_dbl_frac.clone() / sqrt_pi.clone();
     let ln_two = calculate_constants::ln_two_scaled_by(frac_bits);
     let ln_ten = calculate_constants::ln_one_plus_two_neg_power(frac_bits, 2, None)
-        + ln_two
-        + ln_two
-        + ln_two;
-    let log2_e = one_dbl_frac / ln_two;
-    let log10_e = one_dbl_frac / ln_ten;
-    let log2_ten = (log2_e << frac_bits) / log10_e;
-    let log10_two = (log10_e << frac_bits) / log2_e;
+        + ln_two.clone()
+        + ln_two.clone()
+        + ln_two.clone();
+    let log2_e = one_dbl_frac.clone() / ln_two.clone();
+    let log10_e = one_dbl_frac.clone() / ln_ten.clone();
+    let log2_ten = (log2_e.clone() << frac_bits) / log10_e.clone();
+    let log10_two = (log10_e.clone() << frac_bits) / log2_e.clone();
 
     let display_shift = (frac_bits - display_frac_bits) as usize;
     eprintln!(
         "const SQRT_2 = {}",
-        &hex_array((sqrt_two >> (display_shift + 1)).raw())
+        &hex_array((sqrt_two >> (display_shift + 1)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LN_2 = {}",
-        &hex_array((ln_two >> (display_shift)).raw())
+        &hex_array((ln_two >> (display_shift)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LN_10 = {}",
-        &hex_array((ln_ten >> (display_shift + 2)).raw())
+        &hex_array((ln_ten >> (display_shift + 2)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LOG2_E = {}",
-        &hex_array((log2_e >> (display_shift + 1)).raw())
+        &hex_array((log2_e >> (display_shift + 1)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LOG2_10 = {}",
-        &hex_array((log2_ten >> (display_shift + 2)).raw())
+        &hex_array((log2_ten >> (display_shift + 2)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LOG10_E = {}",
-        &hex_array((log10_e >> (display_shift - 1)).raw())
+        &hex_array((log10_e >> (display_shift - 1)).iter_u64_digits().rev())
     );
     eprintln!(
         "const LOG10_2 = {}",
-        &hex_array((log10_two >> (display_shift - 1)).raw())
+        &hex_array((log10_two >> (display_shift - 1)).iter_u64_digits().rev())
     );
     eprintln!(
         "const PI = {}",
-        &hex_array((pi >> (display_shift + 2)).raw())
+        &hex_array((pi >> (display_shift + 2)).iter_u64_digits().rev())
     );
     eprintln!(
         "const FRAC_2_PI = {}",
-        &hex_array((frac_2_pi >> display_shift).raw())
+        &hex_array((frac_2_pi >> display_shift).iter_u64_digits().rev())
     );
     eprintln!(
         "const FRAC_PI_3 = {}",
-        &hex_array((frac_pi_3 >> (display_shift + 1)).raw())
+        &hex_array((frac_pi_3 >> (display_shift + 1)).iter_u64_digits().rev())
     );
     eprintln!(
         "const FRAC_1_SQRT_PI = {}",
-        &hex_array((frac_1_sqrt_pi >> (display_shift)).raw())
+        &hex_array((frac_1_sqrt_pi >> (display_shift)).iter_u64_digits().rev())
     );
-    eprintln!("const E = {}", &hex_array((e >> (display_shift + 2)).raw()));
+    eprintln!(
+        "const E = {}",
+        &hex_array((e >> (display_shift + 2)).iter_u64_digits().rev())
+    );
 }
 
 #[test]
@@ -97,6 +98,8 @@ fn calculate_constants_256() {
     calcuate_constants(512, 256);
     // assert!(false);
 }
+
+/*
 #[test]
 fn calcuation_of_constants() {
     let pi_126 = calculate_constants::pi_scaled_by(126);
@@ -181,6 +184,7 @@ fn calcuation_of_constants() {
 
     // assert!(false, "Force fail");
 }
+*/
 
 /// An explicit test that requires sub and mul to work fully
 ///
@@ -391,4 +395,13 @@ where
         "log10_2"
     );
 }
-*/
+
+#[test]
+fn basic() {
+    float_constants::<Fixed<i8, 4>, i8, 4>();
+
+    float_constants::<Fixed<i64, 60>, i64, 60>();
+    // constants::float_constants::<Fixed<IntN<4>, 240>, IntN<4>, 240>();
+
+    //    assert!(false, "Forced failure");
+}

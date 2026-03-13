@@ -2,25 +2,18 @@
 mod arith_code;
 pub use arith_code::ArithCode;
 
-mod consts;
-mod useful;
-pub use consts::{UsefulConsts, u64_4};
-pub use useful::{Int, UsefulInt, UsefulIntTrig, UsefulUInt};
-
 pub mod functions;
 mod trig;
-
-mod fp_type;
-pub use fp_type::{HowIsFixed, IsAFixedType};
 
 mod fixed;
 pub use fixed::Fixed;
 
-mod binary;
-mod unary;
-
 mod nt;
 // mod nt_num_ops;
+
+mod support;
+pub use support::{HowIsFixed, IsAFixedType};
+pub use support::{UsefulConsts, UsefulInt, UsefulIntTrig, UsefulUInt};
 
 /// A marker trait that is implemented for `Fixed<T,N>` for any type T providing a fixed point value with N fraction bits
 ///
@@ -34,5 +27,3 @@ impl<T: UsefulInt, const N: usize> IsFixed<T, N> for Fixed<T, N> where
     IsAFixedType<T, N>: HowIsFixed<T>
 {
 }
-
-mod fp_impls;

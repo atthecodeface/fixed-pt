@@ -49,7 +49,7 @@ pub fn e_scaled_by(num_frac_bits: usize) -> BigUint {
 /// The calculation is of -ln(1 + (-1/2))
 ///
 /// Uses the Taylor expansion of ln(1+x) = -2^(1) - 2^(-2)/2 - 2^(-3)/3 - 2^(-4)/4 ...
-pub fn ln_two_scaled_by<const N: usize>(num_frac_bits: usize) -> BigUint {
+pub fn ln_two_scaled_by(num_frac_bits: usize) -> BigUint {
     let mut sum = BigUint::default();
     for k in 1.. {
         let s = big_uint_with_bit_set(num_frac_bits - k) / BigUint::from_usize(k).unwrap();

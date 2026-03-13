@@ -1,8 +1,10 @@
-use super::{UsefulConsts, UsefulInt, UsefulIntTrig};
-
-use super::{ArithCode, HowIsFixed, IsAFixedType};
+use crate::{ArithCode, HowIsFixed, IsAFixedType};
+use crate::{UsefulConsts, UsefulInt, UsefulIntTrig};
 
 use num_traits::{ConstOne, ConstZero, Zero};
+
+mod binary;
+mod unary;
 
 /// A Fixed-point value backed by a signed integer type `T` with `N` bits of
 /// fractional part; the value of `N` must be more than zero, and the number of

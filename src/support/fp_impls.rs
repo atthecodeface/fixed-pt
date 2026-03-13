@@ -1,6 +1,6 @@
 use num_traits::ConstOne;
 
-use super::{HowIsFixed, IsAFixedType};
+use crate::{HowIsFixed, IsAFixedType, UsefulIntTrig};
 
 macro_rules! fp_impl{
     {$t:ty, $nb:expr, $nf:expr} => {
@@ -51,3 +51,20 @@ fp_impl! {i32, 32, 29}
 fp_impl! {i32, 32, 30}
 
 fp_impl! {i64, 64, 60}
+
+impl UsefulIntTrig for i32 {
+    fn sincos_first_quad(self) -> (Self, Self) {
+        use crate::functions::i32_28::{
+            ATAN_ANGLES_I32_28, COS_SCALE_U32_28, HALF_PI_U32_28, NEG_POW2_I32_28,
+        };
+        let a = self as i64 * (HALF_PI_U32_28 as i64);
+        let (c, s) = crate::functions::apply_rotation_table::<_, 1>(
+            (a >> 32) as i32,
+            (COS_SCALE_U32_28 as i32, 0),
+            ATAN_ANGLES_I32_28,
+            NEG_POW2_I32_28,
+        )
+        .1;
+        (s, c)
+    }
+}
